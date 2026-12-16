@@ -206,3 +206,8 @@
 /blog/por-que-se-bota-the-breaker-pastilla-culiacan/                        /blog/por-que-se-bota-el-breaker-pastilla-culiacan/    301!
 /blog/senales-instalacion-obsoleta/                                         /blog/senales-instalacion-electrica-obsoleta/    301!
 /servicios/no-hay-luz-parte-casa/                                           /servicios/no-hay-luz-en-parte-casa/    301!
+# 16-dic-2026: una sola pagina para "a domicilio / cerca de mi" y el catalogo /servicios/electricista/ se junta con /servicios/
+/servicios/electricista-a-domicilio/	/servicios/electricista-cerca-de-mi/	301!
+/servicios/electricista-a-domicilio	/servicios/electricista-cerca-de-mi/	301!
+/servicios/electricista/	/servicios/	301!
+/servicios/electricista	/servicios/	301!

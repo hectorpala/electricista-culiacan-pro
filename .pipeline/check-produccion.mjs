@@ -27,7 +27,7 @@ const CONSOLE_PAGES = ["/", "/contacto/"];
 const KEY_URLS = [
   "/", "/contacto/", "/blog/",
   "/servicios/instalacion-electrica/", "/servicios/emergencia-24-7/",
-  "/servicios/electricista-a-domicilio/", "/servicios/iluminacion-led/",
+  "/servicios/electricista-cerca-de-mi/", "/servicios/iluminacion-led/",
 ];
 const SEC_HEADERS = [
   ["strict-transport-security", "Strict-Transport-Security (HSTS)"],
