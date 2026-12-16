@@ -27,7 +27,7 @@ jobs:
       - name: Define URLs
         id: urls
         run: |
-          echo 'URLS=/ /servicios/electricista-cerca-de-mi/ /servicios/emergencia-24-7/ /servicios/electricista-precios/ /contacto/' >> $GITHUB_OUTPUT
+          echo 'URLS=/ /servicios/electricista-cerca-de-mi/ /servicios/emergencia-24-7/ /servicios/electricista-a-domicilio/ /servicios/electricista-precios/ /contacto/' >> $GITHUB_OUTPUT
 
       - name: Check sitemap HTTP 200
         run: |
