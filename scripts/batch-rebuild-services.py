@@ -341,7 +341,6 @@ if __name__ == '__main__':
     
     # Target pages
     pages = [
-        'servicios/electricista/index.html',
         'servicios/emergencia-24-7/index.html',
         'servicios/instalacion-electrica/index.html',
     ]

@@ -137,7 +137,7 @@ def fix_file(filepath, slug, dry_run=False):
         '<div class="services-grid">'
         '<div class="service-card"><h3>Instalaci\u00f3n El\u00e9ctrica</h3><p><a href="/servicios/instalacion-electrica/">Instalaci\u00f3n el\u00e9ctrica profesional</a> en %s.</p></div>' % colony +
         '<div class="service-card"><h3>Reparaci\u00f3n de Cortocircuitos</h3><p><a href="/servicios/reparacion-cortocircuitos/">Reparaci\u00f3n de cortocircuitos</a> con diagn\u00f3stico gratuito.</p></div>'
-        '<div class="service-card"><h3>Electricista a Domicilio</h3><p><a href="/servicios/electricista-a-domicilio/">Electricista a domicilio</a> en tu colonia.</p></div>'
+        '<div class="service-card"><h3>Electricista a Domicilio</h3><p><a href="/servicios/electricista-cerca-de-mi/">Electricista a domicilio</a> en tu colonia.</p></div>'
         '</div>'
         '<h2>Colonias Cercanas a %s</h2>' % colony +
         '<ul class="colonias-links">%s</ul>' % links_html +
