@@ -1280,6 +1280,27 @@ def _fix_mininav_pie_tap44(h):
     return h[:seg[0]] + new + h[seg[1]:], cnt[0]
 
 
+# ── certificacion-propia-a-norma (ronda 16-dic, OVERCLAIM-CFE / OVERCLAIM-NOM-TITLE): el
+#    negocio afirmaba certificación propia → «a norma NOM-001-SEDE». 13 servicios (frase del
+#    beneficio de garantía) + benefit «Certificados/Profesionales» de las colonias INDEXABLES;
+#    las colonias noindex no se tocan. ──
+LIT_SERV = 'Todos nuestros electricistas cuentan con certificación profesional y conocimiento de normas CFE vigentes.'
+NEW_SERV = 'Nuestros electricistas trabajan a norma NOM-001-SEDE y conocen los requisitos vigentes de CFE.'
+LIT_COL = '<div class="benefit-icon">✅</div><h3>Certificados</h3><p>Profesionales</p>'
+NEW_COL = '<div class="benefit-icon">✅</div><h3>A norma</h3><p>NOM-001-SEDE</p>'
+
+def _det_certificacion_propia(h):
+    return (LIT_SERV in h) or (LIT_COL in h and not es_noindex(h))
+
+def _fix_certificacion_propia(h):
+    n = h.count(LIT_SERV)
+    h = h.replace(LIT_SERV, NEW_SERV)
+    if not es_noindex(h):
+        n += h.count(LIT_COL)
+        h = h.replace(LIT_COL, NEW_COL)
+    return h, n
+
+
 FIXERS = [
     ("faq-item-details-class", "<details> de FAQ con el mismo estilo inline que .faq-item pero sin la clase → pierde el tap-target móvil de 48px del <summary> (revisor-móvil mov-002/bk-9dc9f9ac)",
      "mecanico", _det_faq_item_details, _fix_faq_item_details),
@@ -1373,6 +1394,8 @@ FIXERS = [
      "mecanico", _det_contacto_widget_tap44, _fix_contacto_widget_tap44),
     ("mininav-pie-tap44", "enlaces del mini-nav del pie de 30 páginas a 19 px de alto → display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px (bk-3c351732)",
      "mecanico", _det_mininav_pie_tap44, _fix_mininav_pie_tap44),
+    ("certificacion-propia-a-norma", "el negocio afirmaba certificación propia ('cuentan con certificación profesional' en 13 servicios; benefit 'Certificados/Profesionales' en 33 colonias INDEXABLES) → 'a norma NOM-001-SEDE' (REGLAS OVERCLAIM-CFE / ronda 16-dic); excluye las 606 colonias NOINDEX vía es_noindex(h)",
+     "mecanico", _det_certificacion_propia, _fix_certificacion_propia),
 ]
 
 
