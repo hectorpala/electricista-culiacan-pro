@@ -17,6 +17,7 @@ import json
 import os
 import re
 import subprocess
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INTERNAS = {".md", ".py", ".sh", ".jsonl", ".toml", ".csv", ".txt", ".json"}
@@ -33,7 +34,7 @@ def reglas_404():
         partes = ln.split("#", 1)[0].split()
         if len(partes) < 3 or not partes[2].startswith("404"):
             continue
-        desde = partes[0]
+        desde = urllib.parse.unquote(partes[0])  # "/reivision%20de%20sitio/*" = carpeta con espacio
         rx = ""
         for trozo in re.split(r"(\*|:[A-Za-z_]+)", desde):
             if trozo == "*":
@@ -56,6 +57,8 @@ def main():
             continue  # Netlify no sirve rutas con carpetas/archivos ocultos
         if os.path.splitext(f)[1].lower() not in INTERNAS or f in PUBLICOS:
             continue
+        if re.fullmatch(r"[0-9a-f]{32}\.txt", f):
+            continue  # llave IndexNow: Bing/IndexNow la lee en la raíz, debe ser pública
         url = "/" + f
         if not any(p.match(url) for p in pats):
             hallazgos.append({
