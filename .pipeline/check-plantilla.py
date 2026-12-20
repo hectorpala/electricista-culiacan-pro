@@ -274,6 +274,11 @@ def _colonia_body_variants(t, name):
     out = set()
     for m in re.finditer(pat, t):
         v = m.group(0)
+        # 20-dic-2026: "La Campiña" dentro de "Colinas de la Campiña" es OTRA colonia (nombre más
+        # largo), no una mala grafía. Si el nombre empieza con artículo en minúscula y va pegado a
+        # "de"/"del", es parte de un nombre compuesto: no cuenta como variante.
+        if v[:1].islower() and name[:1].isupper() and re.search(r'(?i)\bdel?\s+$', t[max(0, m.start() - 5):m.start()]):
+            continue
         if _strip_accents(v).casefold() == target:
             out.add(v)
     return out

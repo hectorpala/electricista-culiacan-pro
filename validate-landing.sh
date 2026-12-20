@@ -127,7 +127,11 @@ else
 fi
 
 # 10. Hero content section
-if echo "$CONTENT" | grep -q 'hero-content'; then
+# 20-dic-2026: /contacto/ es página utilitaria (formulario + datos), no landing con hero; exigirle
+# .hero-content la hacía fallar SIEMPRE sin aportar nada. Solo ahí se omite este check.
+if echo "$FILE" | grep -qE '(^|/)contacto/index\.html$'; then
+    pass "Hero content omitido (página utilitaria de contacto)"
+elif echo "$CONTENT" | grep -q 'hero-content'; then
     pass "Hero content presente"
 else
     fail "Falta .hero-content"
