@@ -153,3 +153,42 @@ window['ga-disable-G-7CML8QYBGQ'] = true;
   document.addEventListener('visibilitychange', enviar);
   window.addEventListener('pagehide', function() { enviar(true); });
 })();
+/* LECTURA en páginas SIN main.min.js (los blogs, 20-dic-2026): cuánto bajan, cuánto tiempo se
+   quedan y a qué página interna se van. Mismos nombres que main.js (scroll_depth, page_time_milestone,
+   internal_link_click) para verlos juntos en GA4. Donde carga main.min.js no corre (no cuenta doble).
+   El tiempo solo cuenta con la pestaña visible. */
+(function() {
+  if (document.querySelector('script[src*="main.min.js"], script[src*="main.js"]')) return;
+  function push(o) { try { window.dataLayer = window.dataLayer || []; o.page_location = location.pathname; window.dataLayer.push(o); } catch (err) {} }
+  var marcas = [25, 50, 75, 90], hechas = {}, pend = false;
+  window.addEventListener('scroll', function() {
+    if (pend) return; pend = true;
+    requestAnimationFrame(function() {
+      pend = false;
+      var alto = document.documentElement.scrollHeight - window.innerHeight;
+      if (alto <= 0) return;
+      var pct = Math.round(window.scrollY / alto * 100);
+      for (var i = 0; i < marcas.length; i++) {
+        if (pct >= marcas[i] && !hechas[marcas[i]]) { hechas[marcas[i]] = true; push({ event: 'scroll_depth', scroll_percentage: marcas[i] }); }
+      }
+    });
+  }, { passive: true });
+  var tiempos = [30, 60, 120, 300], vistos = {}, seg = 0;
+  var reloj = setInterval(function() {
+    if (document.visibilityState !== 'visible') return;
+    seg++;
+    for (var i = 0; i < tiempos.length; i++) {
+      if (seg >= tiempos[i] && !vistos[tiempos[i]]) { vistos[tiempos[i]] = true; push({ event: 'page_time_milestone', time_seconds: tiempos[i] }); }
+    }
+    if (seg >= 300) clearInterval(reloj);
+  }, 1000);
+  document.addEventListener('click', function(e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="/"]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href');
+    var tipo = href.indexOf('/servicios/electricista-colonias-culiacan/') === 0 ? 'colony_page'
+             : href.indexOf('/servicios/') === 0 ? 'service_page'
+             : href.indexOf('/blog/') === 0 ? 'blog_page' : 'internal_link';
+    push({ event: 'internal_link_click', link_text: (a.textContent || '').trim().slice(0, 100), link_url: href, page_type: tipo });
+  }, true);
+})();

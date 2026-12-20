@@ -15,7 +15,10 @@ STDIN_REFS=$(cat)
 PUBLICA_MAIN=0
 while read -r L_REF L_SHA R_REF R_SHA; do
   case "$R_REF" in
-    refs/heads/main|refs/heads/master) PUBLICA_MAIN=1 ;;
+    refs/heads/main|refs/heads/master) PUBLICA_MAIN=1
+      # 20-dic-2026: indexar TODO lo que se publica (antes solo HEAD~1..HEAD → con varios
+      # commits en un push, los de antes del último nunca se mandaban a Google).
+      case "$R_SHA" in 0000000000000000000000000000000000000000|"") RANGO="HEAD~1..HEAD" ;; *) RANGO="$R_SHA..$L_SHA" ;; esac ;;
   esac
 done <<EOF
 $STDIN_REFS
@@ -55,5 +58,5 @@ fi
 [ -f "$HOME/gsc-mcp/refresh-token.js" ] && node "$HOME/gsc-mcp/refresh-token.js" \
   || echo "⚠️ refresh-token falló u omitido (sigo; no bloqueo el push)"
 echo "🔍 Auto-indexando cambios en Google..."
-node "$INDEXER" "electricistaculiacanpro.mx" || echo "⚠️ auto-indexación falló (push continúa)."
+node "$INDEXER" "electricistaculiacanpro.mx" "${RANGO:-HEAD~1..HEAD}" || echo "⚠️ auto-indexación falló (push continúa)."
 exit 0

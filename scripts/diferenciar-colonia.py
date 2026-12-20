@@ -28,7 +28,10 @@ import json, os, re, sys, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASEURL = "https://electricistaculiacanpro.mx/servicios/electricista-colonias-culiacan/"
-DESC_OLD = re.compile(r'Electricista profesional en [^."]*\. Emergencias 24/7 con llegada en 30-60 min\. Cotización gratis por WhatsApp\. Llama al 667 478 7021\. ★4\.8 en reseñas\.')
+# 20-dic-2026: la plantilla ya no trae «★4.8 en reseñas» (se quitó el 4-oct) → el regex viejo no
+# calzaba y la meta quedaba de plantilla SIN aviso. Ahora acepta las dos versiones y main() aborta
+# si no cambió ninguna meta.
+DESC_OLD = re.compile(r'Electricista profesional en [^."]*\. Emergencias 24/7 con llegada en 30-60 min\. Cotización gratis por WhatsApp\. Llama al 667 478 7021\.(?: ★4\.8 en reseñas\.)?')
 
 EJEMPLO = {
   "slug": "nombre-colonia",
@@ -80,6 +83,8 @@ def main():
     # Reemplazo con FUNCIÓN: el meta se inserta LITERAL (un '\1'/'\g<>' en el texto no se
     # interpreta como backreference de regex, que corrompería la meta). Mismo fix que el breadcrumb.
     h = DESC_OLD.sub(lambda m: html.escape(z["meta"]), h)
+    if n_meta == 0:
+        sys.exit("❌ la meta description no es la de plantilla en %s — cámbiala a mano con el texto de \"meta\" (no publico a medias)" % slug)
     # 3) inyectar sección única antes del bloque final-cta
     fc = h.find('class="final-cta"')
     if fc < 0:
