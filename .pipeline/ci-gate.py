@@ -15,7 +15,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # check-estructura-sitio: existía y emitía el contrato pero jamás corría en el gate.
-CHECKERS = ["check-plantilla.py", "check-indexabilidad.py", "check-estructura-sitio.py"]
+CHECKERS = ["check-plantilla.py", "check-indexabilidad.py", "check-estructura-sitio.py",
+            "check-archivos-internos.py"]  # 20-dic-2026: nada interno visible en internet
 
 def _parse_json_lenient(s):
     """B2: tolera texto extra antes/después del JSON (p.ej. un warning a stdout) extrayendo

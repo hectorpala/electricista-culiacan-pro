@@ -7,6 +7,9 @@
 /hooks/*                                      /404.html  404!
 /logs/*                                       /404.html  404!
 /node_modules/*                               /404.html  404!
+# 20-dic-2026: fichas internas de página (config.json) — estaban visibles en producción.
+/servicios/:slug/config.json                  /404.html  404!
+/servicios/:hub/:slug/config.json             /404.html  404!
 /AUDITORIA_IMAGENES.md                        /404.html  404!
 /AUDITORIA_MOBILE_RESPONSIVENESS.md           /404.html  404!
 /AUDITORIA_SEO_ELECTRICISTA_CULIACAN_2025.md  /404.html  404!
