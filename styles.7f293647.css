@@ -5,3 +5,5 @@
 /* C1: scroll horizontal de tablas en móvil — 2026-06-14 */
 .table-wrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 @media (max-width:768px){.nav-menu{overflow-y:auto;overscroll-behavior:contain}}
+/* 20-dic-2026: en celular los titulos h2 no quedan debajo de los botones flotantes (x>=318 en 390px) */
+@media (max-width:480px){section>.container>h2{font-size:1.75rem;padding-left:56px;padding-right:56px;text-wrap:balance}.seo-links>.container>h2{font-size:1.5rem}}
