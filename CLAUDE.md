@@ -11,6 +11,7 @@
 - VERIFICA tu trabajo antes de darlo por hecho: corre el sitio y compruébalo, no asumas que "se ve bien".
 - HEALTH CHECK primero: antes de tocar nada, revisa que lo existente no esté roto.
 - UNA mejora por sesión. No abarques de más.
+- NÚMEROS PARA HÉCTOR: antes de darle visitas/WhatsApp/llamadas, correr `node .pipeline/revision-numeros.mjs 30` y reportar sus alertas; decir «personas que tocaron el botón», no «mensajes» (REGLAS.md revision-numeros-20261220).
 - DATOS ANTES DE PROPONER: colonias solo con demanda real en GSC; no retocar páginas cambiadas hace menos de 3 semanas (REGLAS.md decidir-con-datos-20261220).
 - JAMÁS borres ni edites tests para "hacer pasar" algo. Eso oculta funcionalidad rota.
 - Cambios mínimos. No refactorices fuera del alcance pedido.
