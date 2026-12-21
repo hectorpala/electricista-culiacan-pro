@@ -51,15 +51,29 @@ console.log(`\n=== Revisión de números ${DOMINIO} · ${INI} a ${FIN} (${DIAS} 
 // 0. Dominio por vencer. CAUSA REAL del hueco 28-nov→2-dic-2026: el dominio venció el
 // 22-nov (registrado 22-nov-2025 por 1 año), GoDaddy lo estacionó y se renovó el 3-dic.
 // Google siguió mandando clics a un sitio que no abría. Avisar con 60 días de margen.
-console.log('0. ¿El dominio está pagado?');
-try {
-  const w = execSync(`whois ${DOMINIO}`, { encoding: 'utf8', timeout: 20000 });
-  const m = w.match(/(?:Expiration Date|Registry Expiry Date):\s*(\d{4}-\d{2}-\d{2})/i);
-  if (!m) AVISO('No pude leer la fecha de vencimiento del dominio (whois). Revisarla a mano en GoDaddy.');
-  else { const dias = Math.round((new Date(m[1]) - new Date()) / 864e5);
-    if (dias < 60) ALERTA(`El dominio vence el ${m[1]} (en ${dias} días). Héctor debe renovarlo en GoDaddy o prender la renovación automática.`);
-    else console.log(`  ✅ Vence el ${m[1]} (en ${dias} días).`); }
-} catch (e) { AVISO('No pude consultar whois: ' + e.message.slice(0, 80)); }
+console.log('0. ¿Los dominios están pagados? (todos los de ~/gsc-mcp/sites.json + los de Cloudflare)');
+function vence(dom) {
+  try {
+    const w = execSync(`whois ${dom}`, { encoding: 'utf8', timeout: 20000 });
+    const m = w.match(/(?:Expiration Date|Registry Expiry Date):\s*(\d{4}-\d{2}-\d{2})/i);
+    if (m) return m[1];
+  } catch {}
+  try { // .info y otros sin whois útil: RDAP
+    const j = JSON.parse(execSync(`curl -sL --max-time 15 https://rdap.org/domain/${dom}`, { encoding: 'utf8' }));
+    const e = (j.events || []).find(x => x.eventAction === 'expiration'); if (e) return e.eventDate.slice(0, 10);
+  } catch {}
+  return null;
+}
+const EXTRA = ['tuprimerflip.com', 'rentayventaculiacan.com'];
+const todosDom = [...new Set([DOMINIO, ...Object.keys(JSON.parse(readFileSync(D + 'sites.json'))), ...EXTRA])];
+for (const dom of todosDom) {
+  const f = vence(dom);
+  if (!f) { AVISO(`${dom}: no pude leer cuándo vence. Revisarlo a mano.`); continue; }
+  const dias = Math.round((new Date(f) - new Date()) / 864e5);
+  if (dias < 60) ALERTA(`${dom} vence el ${f} (en ${dias} días). Héctor debe renovarlo (GoDaddy/Cloudflare) o prender la renovación automática; si vence, el sitio deja de abrir.`);
+  else console.log(`  ✅ ${dom.padEnd(30)} vence ${f} (${dias} días)`);
+}
+if (!sitio.ga4) { console.log(`\n${DOMINIO} no tiene GA4 en sites.json: solo se revisan dominios.`); process.exit(0); }
 
 // 1. Contador ciego: días con clics de Google pero (casi) sin visitas orgánicas en GA4
 console.log('1. ¿El contador contó todos los días? (clics de Google vs visitas de Google en GA4)');
