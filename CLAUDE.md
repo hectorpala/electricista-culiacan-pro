@@ -11,6 +11,7 @@
 - VERIFICA tu trabajo antes de darlo por hecho: corre el sitio y compruébalo, no asumas que "se ve bien".
 - HEALTH CHECK primero: antes de tocar nada, revisa que lo existente no esté roto.
 - UNA mejora por sesión. No abarques de más.
+- DATOS ANTES DE PROPONER: colonias solo con demanda real en GSC; no retocar páginas cambiadas hace menos de 3 semanas (REGLAS.md decidir-con-datos-20261220).
 - JAMÁS borres ni edites tests para "hacer pasar" algo. Eso oculta funcionalidad rota.
 - Cambios mínimos. No refactorices fuera del alcance pedido.
 - Muestra EVIDENCIA (salida de comando, captura) en vez de afirmar éxito.
