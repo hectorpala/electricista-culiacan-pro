@@ -51,7 +51,7 @@ console.log(`\n=== Revisión de números ${DOMINIO} · ${INI} a ${FIN} (${DIAS} 
 // 0. Dominio por vencer. CAUSA REAL del hueco 28-nov→2-dic-2026: el dominio venció el
 // 22-nov (registrado 22-nov-2025 por 1 año), GoDaddy lo estacionó y se renovó el 3-dic.
 // Google siguió mandando clics a un sitio que no abría. Avisar con 60 días de margen.
-console.log('0. ¿Los dominios están pagados? (todos los de ~/gsc-mcp/sites.json + los de Cloudflare)');
+console.log('0. ¿Dominio y certificado del electricista y del plomero de Culiacán al día?');
 function vence(dom) {
   try {
     const w = execSync(`whois ${dom}`, { encoding: 'utf8', timeout: 20000 });
@@ -64,8 +64,8 @@ function vence(dom) {
   } catch {}
   return null;
 }
-const EXTRA = ['tuprimerflip.com', 'rentayventaculiacan.com'];
-const todosDom = [...new Set([DOMINIO, ...Object.keys(JSON.parse(readFileSync(D + 'sites.json'))), ...EXTRA])];
+// Héctor 20-dic-2026: «solo me importan el plomero y el electricista de Culiacán». No revisar otros dominios.
+const todosDom = ['electricistaculiacanpro.mx', 'plomeroculiacanpro.mx'];
 for (const dom of todosDom) {
   const f = vence(dom);
   if (!f) { AVISO(`${dom}: no pude leer cuándo vence. Revisarlo a mano.`); continue; }
@@ -73,6 +73,17 @@ for (const dom of todosDom) {
   if (dias < 60) ALERTA(`${dom} vence el ${f} (en ${dias} días). Héctor debe renovarlo (GoDaddy/Cloudflare) o prender la renovación automática; si vence, el sitio deja de abrir.`);
   else console.log(`  ✅ ${dom.padEnd(30)} vence ${f} (${dias} días)`);
 }
+// 0b. Certificado https: el 4-dic-2026 venció el de plomeromazatlanpro.mx (GitHub Pages no lo
+// renovó) y el sitio mostró «no seguro» 16 días sin que nadie lo viera.
+for (const dom of todosDom) {
+  try {
+    const o = execSync(`echo | openssl s_client -connect ${dom}:443 -servername ${dom} 2>/dev/null | openssl x509 -noout -enddate`, { encoding: 'utf8', timeout: 20000 });
+    const f = new Date(o.split('=')[1]); const dias = Math.round((f - new Date()) / 864e5);
+    if (dias < 0) ALERTA(`${dom}: el certificado https VENCIÓ hace ${-dias} días; el sitio sale «no seguro».`);
+    else if (dias < 10) ALERTA(`${dom}: el certificado https vence en ${dias} días y no se ha renovado solo.`);
+  } catch { AVISO(`${dom}: no pude leer el certificado https (¿el sitio no abre?).`); }
+}
+
 if (!sitio.ga4) { console.log(`\n${DOMINIO} no tiene GA4 en sites.json: solo se revisan dominios.`); process.exit(0); }
 
 // 1. Contador ciego: días con clics de Google pero (casi) sin visitas orgánicas en GA4
