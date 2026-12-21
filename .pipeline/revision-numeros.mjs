@@ -8,7 +8,7 @@ import { google } from '/Users/openclaw/gsc-mcp/node_modules/googleapis/build/sr
 import { readFileSync } from 'fs';
 import { execSync } from 'child_process';
 
-const DOMINIO = 'electricistaculiacanpro.mx';
+const DOMINIO = process.env.SITIO || 'electricistaculiacanpro.mx'; // SITIO=plomeroculiacanpro.mx para otro sitio de sites.json
 const CIUDAD = 'Culiacan';
 const DIAS = Number(process.argv[2] || 30);
 const D = '/Users/openclaw/gsc-mcp/';
