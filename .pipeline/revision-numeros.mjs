@@ -3,9 +3,10 @@
 // visitas / WhatsApp / llamadas a Héctor. Junta Search Console + GA4 y marca ALERTA en lo
 // que no cuadra. Solo lectura. Uso:  node .pipeline/revision-numeros.mjs [dias=30]
 // Por qué existe: del 28-nov al 2-dic-2026 GA4 contó 0 visitas mientras Google mandaba
-// 104 clics, y nadie se enteró. Reglas: REGLAS.md «revision-numeros-20261220».
+// 104 clics, y nadie se enteró: el dominio había vencido y el sitio no abría. Reglas: REGLAS.md «revision-numeros-20261220».
 import { google } from '/Users/openclaw/gsc-mcp/node_modules/googleapis/build/src/index.js';
 import { readFileSync } from 'fs';
+import { execSync } from 'child_process';
 
 const DOMINIO = 'electricistaculiacanpro.mx';
 const CIUDAD = 'Culiacan';
@@ -47,6 +48,19 @@ const LEAD = [F('eventName', 'generate_lead')];
 
 console.log(`\n=== Revisión de números ${DOMINIO} · ${INI} a ${FIN} (${DIAS} días) ===\n`);
 
+// 0. Dominio por vencer. CAUSA REAL del hueco 28-nov→2-dic-2026: el dominio venció el
+// 22-nov (registrado 22-nov-2025 por 1 año), GoDaddy lo estacionó y se renovó el 3-dic.
+// Google siguió mandando clics a un sitio que no abría. Avisar con 60 días de margen.
+console.log('0. ¿El dominio está pagado?');
+try {
+  const w = execSync(`whois ${DOMINIO}`, { encoding: 'utf8', timeout: 20000 });
+  const m = w.match(/(?:Expiration Date|Registry Expiry Date):\s*(\d{4}-\d{2}-\d{2})/i);
+  if (!m) AVISO('No pude leer la fecha de vencimiento del dominio (whois). Revisarla a mano en GoDaddy.');
+  else { const dias = Math.round((new Date(m[1]) - new Date()) / 864e5);
+    if (dias < 60) ALERTA(`El dominio vence el ${m[1]} (en ${dias} días). Héctor debe renovarlo en GoDaddy o prender la renovación automática.`);
+    else console.log(`  ✅ Vence el ${m[1]} (en ${dias} días).`); }
+} catch (e) { AVISO('No pude consultar whois: ' + e.message.slice(0, 80)); }
+
 // 1. Contador ciego: días con clics de Google pero (casi) sin visitas orgánicas en GA4
 console.log('1. ¿El contador contó todos los días? (clics de Google vs visitas de Google en GA4)');
 const gscDia = await GSC(['date'], INI, FIN);
@@ -55,7 +69,7 @@ const org = {}, todas = {};
 for (const f of gaDia.filas) { const d = f.d[0].replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'); todas[d] = (todas[d] || 0) + f.m[0]; if (f.d[1] === 'Organic Search') org[d] = (org[d] || 0) + f.m[0]; }
 const ciegos = gscDia.filter(x => x.clicks >= 5 && (org[x.keys[0]] || 0) < 0.3 * x.clicks);
 const clicsPerdidos = ciegos.reduce((s, x) => s + x.clicks, 0);
-if (ciegos.length) ALERTA(`${ciegos.length} día(s) con el contador ciego: ${ciegos.map(x => `${x.keys[0].slice(5)} (Google ${x.clicks} clics, GA4 ${org[x.keys[0]] || 0})`).join(', ')}. Faltan ~${clicsPerdidos} visitas de Google en los números; los contactos de esos días tampoco se contaron.`);
+if (ciegos.length) ALERTA(`${ciegos.length} día(s) con el contador ciego: ${ciegos.map(x => `${x.keys[0].slice(5)} (Google ${x.clicks} clics, GA4 ${org[x.keys[0]] || 0})`).join(', ')}. Faltan ~${clicsPerdidos} visitas de Google en los números. Primero revisar si el SITIO ABRÍA esos días (dominio vencido, Netlify), luego GTM/GA4.`);
 else console.log('  ✅ Todos los días con clics de Google tienen visitas en GA4.');
 const ultGsc = gscDia.map(x => x.keys[0]).sort().pop();
 console.log(`  (Search Console trae datos hasta ${ultGsc}; los últimos 2-3 días no se pueden comparar todavía)`);
